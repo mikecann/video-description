@@ -187,7 +187,12 @@ if (existsSync(srtPath)) {
     console.log('');
     console.log(SEP);
     console.log('');
-    runTranscribeForVideo(videoPath);
+    try {
+      runTranscribeForVideo(videoPath);
+    } catch (err) {
+      // transcribe prints its own error; carry on without a transcript as below.
+      console.log(`\x1b[33m  transcribe failed: ${err instanceof Error ? err.message.split('\n')[0] : err}\x1b[0m`);
+    }
     console.log('');
     console.log(SEP);
 
@@ -276,7 +281,12 @@ async function sendMessage(userInput: string): Promise<void> {
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`);
 
     const data  = await res.json() as any;
-    const reply = data.choices[0].message.content as string;
+    const reply = data.choices?.[0]?.message?.content;
+    // Checked before anything is recorded, so an empty answer isn't saved, replayed on resume or copied.
+    if (typeof reply !== 'string' || !reply.trim()) {
+      const why = data.choices?.[0]?.finish_reason ?? data.error?.message ?? 'no content';
+      throw new Error(`Empty reply from the model (${why}). Nothing was saved.`);
+    }
 
     history.push({ role: 'user',      content: userInput });
     history.push({ role: 'assistant', content: reply     });

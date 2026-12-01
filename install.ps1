@@ -14,7 +14,7 @@ if (-not $SkipDeps) { & (Join-Path $RepoDir 'deps.ps1') }
 New-Item -ItemType Directory -Path $ToolsDir -Force | Out-Null
 Write-BatStub 'video-description' @"
 @echo off
-bun run "$RepoDir\index.ts" %*
+bun --no-env-file run "$RepoDir\index.ts" %*
 "@ -ToolsDir $ToolsDir
 
 $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
