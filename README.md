@@ -131,7 +131,7 @@ On macOS, remove the `video-description` symlink from the destination you chose,
 bun install --frozen-lockfile
 bun test
 bunx tsc --noEmit
-bash -n install.sh video-description
+for f in install.sh video-description; do bash -n "$f"; done
 pwsh -NoProfile -File tests/install.Tests.ps1
 ```
 

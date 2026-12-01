@@ -15,6 +15,14 @@ try {
     Assert-True ((Get-Content $bat -Raw).Contains('"C:\clone with spaces\index.ts" %*')) 'Stub lost the quoted clone path or arguments.'
     $nonAscii = @([IO.File]::ReadAllBytes($bat) | Where-Object { $_ -gt 127 })
     Assert-True ($nonAscii.Count -eq 0) 'Batch launcher must be ASCII.'
+    # uninstall.ps1 only removes a stub that runs this clone, in the form install.ps1
+    # writes now (bun --no-env-file run) and the one it wrote before.
+    $repo = 'C:\clone with spaces'
+    foreach ($bun in 'bun --no-env-file run', 'bun run') {
+        $stub = '@echo off' + "`r`n" + "$bun `"$repo\index.ts`" %*" + "`r`n"
+        Assert-True (Test-VideoDescriptionStub $stub $repo) "Uninstall would leave a '$bun' stub behind."
+    }
+    Assert-True (-not (Test-VideoDescriptionStub ('bun run "C:\other\index.ts" %*') $repo)) 'Uninstall would remove another clone''s stub.'
     $icon = Join-Path $scratch 'video-description.ico'
     ConvertTo-Ico (Join-Path $RepoDir 'icons/video-description.png') $icon
     $bytes = [IO.File]::ReadAllBytes($icon)

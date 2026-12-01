@@ -14,7 +14,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun test
       - run: bunx tsc --noEmit
-      - run: bash -n install.sh video-description
+      - run: for f in install.sh video-description; do bash -n "$f"; done
 
   powershell:
     runs-on: windows-latest

@@ -18,7 +18,7 @@ foreach ($root in Get-VideoDescriptionMenuRoots) {
 
 $stub = Join-Path $ToolsDir 'video-description.bat'
 if ((Test-Path -LiteralPath $stub) -and
-    (Get-Content -LiteralPath $stub -Raw).Contains("bun run `"$PSScriptRoot\index.ts`" %*")) {
+    (Test-VideoDescriptionStub (Get-Content -LiteralPath $stub -Raw) $PSScriptRoot)) {
     Remove-Item -LiteralPath $stub -Force
     $bashStub = Join-Path $ToolsDir 'video-description'
     if (Test-Path -LiteralPath $bashStub) { Remove-Item -LiteralPath $bashStub -Force }

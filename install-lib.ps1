@@ -30,6 +30,13 @@ exec "$SCRIPT_DIR/__TOOL_NAME__.bat" "$@"
     Write-Host "  [bash] $bashDest" -ForegroundColor Green
 }
 
+# True when a .bat stub runs this clone's index.ts, whichever bun flags it was
+# written with (install.ps1 added --no-env-file later), so uninstall.ps1 never
+# removes another clone's stub.
+function Test-VideoDescriptionStub([string]$Content, [string]$RepoDir) {
+    return $Content.Contains("`"$RepoDir\index.ts`" %*")
+}
+
 # PNG-in-ICO preserves alpha transparency without System.Drawing.
 function ConvertTo-Ico($pngPath, $icoPath) {
     $pngBytes = [System.IO.File]::ReadAllBytes($pngPath)
