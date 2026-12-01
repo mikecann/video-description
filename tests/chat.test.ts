@@ -37,7 +37,7 @@ function runChat(name: string, { reply, transcribeExit, srt }: { reply: string; 
     }));
     globalThis.fetch = async () => Response.json({ choices: [{ message: { content: ${JSON.stringify(reply)} } }] });
   `);
-  const env = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
+  const env: Record<string, string | undefined> = { ...process.env, PATH: `${bin}:${process.env.PATH}` };
   delete env.OPENROUTER_API_KEY;
   const result = Bun.spawnSync([process.execPath, '--no-env-file', '--preload', preload, join(clone, 'index.ts'), video], { cwd: temp, env });
   return { temp, result };
